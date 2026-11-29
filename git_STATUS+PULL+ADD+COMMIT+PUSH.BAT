@@ -31,6 +31,7 @@ REM  PASSO 0b - PROTEZIONE .gitignore     comando: git rm --cached .gitignore
 REM            - scrive in .git\info\exclude (regole SOLO locali, mai su
 REM              GitHub, salvate negli zip insieme a .git) le righe:
 REM                .gitignore  git_LOG.txt  AA_BACKUP_GITHUB/  AA_SALVATAGGI/
+REM                e i log: ZIP_7ZIP_INCREMENTALE_FILE_LOG.TXT  LOG_IMPORTA_TABELLE.TXT  LOG_IMPORTA_MODULI.TXT  Logs/
 REM            - se .gitignore manca lo ricrea dal modello (:crea_gitignore)
 REM            - se .gitignore e' ancora seguito da git lo toglie da git:
 REM              il FILE resta sul PC, su GitHub viene cancellato col
@@ -78,12 +79,15 @@ REM  PROTEZIONE COPIE: se esiste la cartella AA_BACKUP_GITHUB ma NON e'
 REM            esclusa da git (.gitignore) il bat si FERMA prima di git add,
 REM            cosi' le copie di sicurezza non finiscono mai su GitHub.
 REM
-REM  PASSO 3 - PULL                      comando: git pull --no-edit
-REM            Scarica da GitHub le modifiche fatte sull'altro PC
-REM            (casa/ufficio) e le unisce alle nostre.
-REM            Viene DOPO il commit: cosi' le modifiche locali sono gia'
-REM            salvate e l'unione non viene rifiutata.
-REM            Se ci sono CONFLITTI: ERRORE e il bat si ferma (niente push).
+REM  PASSO 1b/1c - PULL PRIMA DEL COMMIT comando: git pull --ff-only
+REM            Scarica PRIMA da GitHub (copia di riferimento) le modifiche
+REM            fatte sull'altro PC, senza merge. Se un file modificato sul PC
+REM            e' cambiato anche su GitHub: ERRORE, nessun commit, nessun push
+REM            (per tenere GitHub: git stash e rilanciare).
+REM
+REM  PASSO 3 - PULL                      comando: git pull --ff-only
+REM            Controllo finale prima del push: solo fast-forward, mai merge.
+REM            Se GitHub e' cambiato nel frattempo: ERRORE (niente push).
 REM
 REM  PASSO 4 - PUSH                       comando: git push
 REM            Invia su GitHub i commit locali.
@@ -148,6 +152,25 @@ git check-ignore -q "AA_BACKUP_GITHUB/"
 if errorlevel 1 (call :scrivi "*** ERRORE: AA_BACKUP_GITHUB non e' esclusa da git: aggiungi AA_BACKUP_GITHUB/ nel .gitignore" & goto :errore)
 :copie_ok
 
+REM --- 1b/1c) PRIMA si scarica GitHub, POI si salva il PC ----------------
+REM  GitHub e' la copia di riferimento: il pull --ff-only aggiorna solo se
+REM  non serve un merge. Se un file modificato sul PC e' cambiato anche su
+REM  GitHub il pull si ferma e il bat NON fa commit ne' push (niente conflitti,
+REM  GitHub non viene mai sporcato). Saltato solo se main e' "SVUOTATO" (2c).
+call :esegui "1b) FETCH da GitHub" git fetch origin || goto :errore
+git log -1 --format=%%s @{u} 2>nul | findstr /b /c:"SVUOTATO" >nul
+if not errorlevel 1 goto :pull_prima_fatto
+copy /y ".gitignore" "%GI_BAK%" >nul 2>&1
+call :esegui "1c) PULL da GitHub PRIMA del commit (solo fast-forward)" git pull --ff-only
+set "RC_PULL=%errorlevel%"
+call :ripristina_gitignore
+if "%RC_PULL%"=="0" goto :pull_prima_fatto
+call :scrivi "*** GitHub ha versioni piu' nuove di file modificati su questo PC."
+call :scrivi "*** Per tenere GitHub:  git stash   (le modifiche del PC restano salvate)"
+call :scrivi "*** poi rilanciare il bat.  NESSUN commit e NESSUN push eseguito."
+goto :errore
+:pull_prima_fatto
+
 call :esegui "2a) ADD di tutte le modifiche" git add -A || goto :errore
 
 git diff --cached --quiet
@@ -194,7 +217,7 @@ goto :stato_finale
 :pull_normale
 REM il pull puo' cancellare .gitignore (se su GitHub e' stato tolto): copia prima, ripristino dopo
 copy /y ".gitignore" "%GI_BAK%" >nul 2>&1
-call :esegui "3) PULL da GitHub" git pull --no-edit
+call :esegui "3) PULL da GitHub (controllo finale, solo fast-forward)" git pull --ff-only
 set "RC_PULL=%errorlevel%"
 call :ripristina_gitignore
 if not "%RC_PULL%"=="0" goto :errore
@@ -259,7 +282,7 @@ REM ------------------------------------------------------------
 call :scrivi ""
 call :scrivi "=== 0b) PROTEZIONE .gitignore - resta sul PC e negli zip, MAI su GitHub   [%time:~0,8%]"
 if not exist ".git\info\" mkdir ".git\info"
-for %%R in (".gitignore" "git_LOG.txt" "AA_BACKUP_GITHUB/" "AA_SALVATAGGI/") do call :regola_locale "%%~R"
+for %%R in (".gitignore" "git_LOG.txt" "AA_BACKUP_GITHUB/" "AA_SALVATAGGI/" "ZIP_7ZIP_INCREMENTALE_FILE_LOG.TXT" "LOG_IMPORTA_TABELLE.TXT" "LOG_IMPORTA_MODULI.TXT" "Logs/") do call :regola_locale "%%~R"
 if not exist ".gitignore" call :crea_gitignore
 git ls-files --error-unmatch .gitignore >nul 2>&1
 if errorlevel 1 goto :gi_non_seguito
