@@ -6,7 +6,7 @@ REM  SCOPO     : allineare il repository locale con GitHub in un colpo solo
 REM              (salva le modifiche locali, scarica quelle dell'altro PC,
 REM               invia tutto su GitHub) scrivendo un LOG passo passo.
 REM  REPOSITORY: la cartella di questo bat
-REM              (c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\)
+REM              (c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\)
 REM              il bat si posiziona da solo: basta il doppio clic.
 REM  LOG       : git_LOG.txt  (aggiunto in coda ad ogni esecuzione,
 REM              resta solo sul PC: e' escluso da git)
@@ -296,7 +296,7 @@ call :scrivi "    .gitignore cancellato dal pull: rimesso dalla copia in %TEMP%"
 exit /b 0
 
 REM ------------------------------------------------------------
-REM  :crea_gitignore  -> ricrea .gitignore dal MODELLO (MSys_DF00)
+REM  :crea_gitignore  -> ricrea .gitignore dal MODELLO (MSys_AA_PROJECT_E_MASTER_PLAN)
 REM ------------------------------------------------------------
 :crea_gitignore
 call :scrivi "    .gitignore mancante: lo ricreo dal modello"

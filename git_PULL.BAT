@@ -3,9 +3,9 @@
 setlocal
 REM =====================================================================
 REM DIRECTORY DEL PROGETTO:
-REM c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\
+REM c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\
 REM  git_PULL.BAT - scarica le modifiche da GitHub (origin/main)
-REM  repository: https://github.com/icivixwalter/MSys_DF00
+REM  repository: https://github.com/icivixwalter/MSys_AA_PROJECT_E_MASTER_PLAN
 REM
 REM  - se nella cartella del bat esiste gia' il repository: esegue il pull
 REM  - se NON esiste la .git: crea il repository e scarica tutto da GitHub
@@ -19,7 +19,7 @@ REM  - prima del pull .gitignore viene copiato in %TEMP% e, se il pull lo
 REM    cancella, viene rimesso; se manca del tutto (repository nuovo)
 REM    viene ricreato dal modello
 REM =====================================================================
-set "REPO_URL=https://github.com/icivixwalter/MSys_DF00.git"
+set "REPO_URL=https://github.com/icivixwalter/MSys_AA_PROJECT_E_MASTER_PLAN.git"
 set "BRANCH=main"
 
 REM ---------------------------------------------------------------------

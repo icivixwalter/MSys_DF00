@@ -1,8 +1,8 @@
 @REM  FILE .BAT DI SALVATAGGIO INCREMENTALE CON IL LOG DI CONTROLLO
 
-@REM  cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\
+@REM  cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\
 @REM
-@REM  cambia questo parametro ---------:    _Msys_DF00
+@REM  cambia questo parametro ---------:    _MSys_AA_PROJECT_E_MASTER_PLAN
 
 
 
@@ -89,9 +89,9 @@
 @ECHO. IMPOSTO I $PARAMETRI SU TUTTO IL FILE e qui possono essere cambiati e
 @ECHO. di seguito puoi cambiare questo percorso path per una sostituzione collettiva:
 @ECHO.
-@ECHO. cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\
+@ECHO. cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\
 @ECHO.
-@ECHO. cambia questo parametro ---------:    _Msys_DF00
+@ECHO. cambia questo parametro ---------:    _MSys_AA_PROJECT_E_MASTER_PLAN
 @ECHO.
 @ECHO.
 @ECHO.
@@ -100,10 +100,10 @@
 @ECHO.
 @ECHO.                                  effetto sostituzione collettivo
 @ECHO. --------------------------------------------------------------------------------------------------------
-@ECHO. LA PATH DI DESTINAZIONE PER I SALVATAGGI     =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\%CARTELLA_SALVATAGGI_S%
-@ECHO. LA CARTELLA SALVATAGGI CREATA O ESISTENTE    =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\AA_SALVATAGGI\
-@ECHO. LA PATH DI PARTENZA                          =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\
-@ECHO. FILE 7ZIP, RAR DI SALVATAGGIO                =  ZIP_SALVATAGGI_Msys_DF00
+@ECHO. LA PATH DI DESTINAZIONE PER I SALVATAGGI     =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\%CARTELLA_SALVATAGGI_S%
+@ECHO. LA CARTELLA SALVATAGGI CREATA O ESISTENTE    =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\AA_SALVATAGGI\
+@ECHO. LA PATH DI PARTENZA                          =  c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\
+@ECHO. FILE 7ZIP, RAR DI SALVATAGGIO                =  ZIP_SALVATAGGI_MSys_AA_PROJECT_E_MASTER_PLAN
 @ECHO. LISTA FILE UTILIZZATA                        =  Zip_N70_ElencoFile.txt
 @ECHO. --------------------------------------------------------------------------------------------------------
 @ECHO.
@@ -113,9 +113,9 @@
 @REM ================================================================================================
 @SET "t=0"
 @SET "CARTELLA_SALVATAGGI_S=AA_SALVATAGGI"
-@SET "PATH_PART_S=c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\"
+@SET "PATH_PART_S=c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\"
 @SET "PATH_DEST_S=%PATH_PART_S%\%CARTELLA_SALVATAGGI_S%"
-@SET "FILE_S=ZIP_SALVATAGGI_Msys_DF00"
+@SET "FILE_S=ZIP_SALVATAGGI_MSys_AA_PROJECT_E_MASTER_PLAN"
 @SET "LISTA_FILE_S=Zip_N70_ElencoFile.txt"
 
 @CALL :LOG "PARAMETRI GLOBALI IMPOSTATI:"
@@ -374,10 +374,23 @@
 @REM           0 = OK, lista pulita, nessun warning
 @REM           1 = WARNING noto (tipico: righe // commento nella lista), archivio valido
 @REM          >=2 = ERRORE reale, interrompo il bat
+@REM         ESCLUSIONI (in qualsiasi sottocartella, -xr):
+@REM           BACKUP_*    cartelle di backup di Claude (es. MDB\BACKUP_CLAUDE_2026_11_14_...)
+@REM           Logs        cartelle dei log (es. MDB\Logs\)
+@REM           *_LOG.txt   file di log (git_LOG.txt, ZIP_7ZIP_INCREMENTALE_FILE_LOG.TXT, ...)
+@REM         Dopo l'aggiornamento "7z d" toglie le stesse voci se erano gia' nell'archivio
+@REM         (l'archivio decodificato al passo 06 puo' contenerle da salvataggi precedenti).
+@REM         Il "!" di -xr! viene mangiato dall'ENABLEDELAYEDEXPANSION: per questo
+@REM         il blocco gira con DISABLEDELAYEDEXPANSION e RC7Z viene riportato fuori.
 @REM ================================================================================================
-@CALL :LOG "07.02 - Eseguo: 7z u -tzip -r \"%OUT_ZIP%\" @%LISTA_FILE_S%"
-"C:\Program Files\7-Zip\7z.exe" u -tzip -r "%OUT_ZIP%" "@%LISTA_FILE_S%" >>"%ZIP_7ZIP_INCREMENTALE_FILE_LOG%" 2>&1
+@CALL :LOG "07.02 - Eseguo: 7z u -tzip -r \"%OUT_ZIP%\" @%LISTA_FILE_S% (esclusi BACKUP_*, Logs, *_LOG.txt)"
+@SETLOCAL DISABLEDELAYEDEXPANSION
+"C:\Program Files\7-Zip\7z.exe" u -tzip -r "%OUT_ZIP%" "@%LISTA_FILE_S%" -xr!BACKUP_* -xr!Logs -xr!*_LOG.txt >>"%ZIP_7ZIP_INCREMENTALE_FILE_LOG%" 2>&1
 @SET "RC7Z=%ERRORLEVEL%"
+@IF %RC7Z% LSS 2 (
+    "C:\Program Files\7-Zip\7z.exe" d "%OUT_ZIP%.zip" -r BACKUP_* Logs *_LOG.txt >>"%ZIP_7ZIP_INCREMENTALE_FILE_LOG%" 2>&1
+)
+@ENDLOCAL & SET "RC7Z=%RC7Z%"
 
 @IF %RC7Z% GEQ 2 (
     @CALL :LOG "07.02 - ERRORE 7-Zip! ERRORLEVEL=%RC7Z%"

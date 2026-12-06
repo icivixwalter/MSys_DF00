@@ -1,6 +1,6 @@
-@REM  cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_DF00\
+@REM  cambia questo parametro ---------:    c:\CASA\LINGUAGGI\ACCESS\PROGETTI_MDB\MSYS\MSys_AA_PROJECT_E_MASTER_PLAN\
 @REM
-@REM  cambia questo parametro ---------:    _Msys_DF00
+@REM  cambia questo parametro ---------:    _MSys_AA_PROJECT_E_MASTER_PLAN
 
 
 
@@ -71,8 +71,8 @@ REM  CODICI DI USCITA: 0 = svuotato / annullato dall'utente, 1 = bloccato o erro
 REM  PER UN ALTRO PROGETTO: cambiare solo NOME_REPO e URL_REPO qui sotto.
 REM ============================================================
 setlocal
-set "NOME_REPO=MSys_DF00"
-set "URL_REPO=https://github.com/icivixwalter/MSys_DF00.git"
+set "NOME_REPO=MSys_AA_PROJECT_E_MASTER_PLAN"
+set "URL_REPO=https://github.com/icivixwalter/MSys_AA_PROJECT_E_MASTER_PLAN.git"
 set "BRANCH=main"
 
 REM si posiziona da solo nella cartella del repository (quella di questo bat)

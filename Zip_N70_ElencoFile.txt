@@ -21,9 +21,9 @@ git_STATUS+PULL+ADD+COMMIT+PUSH.BAT
 MDB\
 MSYS_N02________________________________________________________________MSYS.txt
 OBJECT\
-Project_MSYS_DF00_BASE.sublime-project
-Project_MSYS_DF00_BASE.sublime-workspace
-README_MSYS_DF00.md
+Project_MSys_AA_PROJECT_E_MASTER_PLAN_BASE.sublime-project
+Project_MSys_AA_PROJECT_E_MASTER_PLAN_BASE.sublime-workspace
+README_MSys_AA_PROJECT_E_MASTER_PLAN.md
 ZIP_7ZIP_________________________________________________________________ZZ.txt
 ZIP_7ZIP_INCREMENTALE_{CRIPTA+DECODIFICA_INTERNO}.BAT
 ZIP_7ZIP_INCREMENTALE_FILE_LOG.TXT
